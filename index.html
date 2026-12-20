@@ -92,7 +92,7 @@ canvas{width:100%;height:380px;display:block}
 
 <div class="card" id="journalCard">
 <h2>Журнал кандидатов</h2>
-<p class="small">Найденные стратегии сохраняются с датой находки, правилами, цифрами и датой конца истории. Настоящая проверка — только на будущих данных после даты находки, на демо. Старая история уже видела стратегия, будущее — нет.</p>
+<p class="small">Найденные стратегии теперь сохраняются автоматически в этом браузере после каждого поиска и сами восстанавливаются при следующем открытии приложения, отдельно для D1, H4 и H1. Вручную сохранять список результатов больше не нужно. Журнал кандидатов — другое: сюда вы сами сохраняете выбранного кандидата с датой находки, правилами и цифрами для проверки на демо и экспорта. Настоящая проверка — только на будущих данных после даты находки, на демо. Старая история уже видела стратегия, будущее — нет. Автосохранение и журнал живут в том же браузере и на том же устройстве: у версии на GitHub и у локального файла хранилища разные, поэтому находки из одной версии в другой не появятся. Очистка данных браузера удалит и автосохранение, и журнал.</p>
 <button id="journalExportBtn" class="secondary">Экспорт журнала</button>
 <div id="journalList"><p class="small">Журнал пока пуст.</p></div>
 </div>
@@ -145,7 +145,7 @@ canvas{width:100%;height:380px;display:block}
 
 <div class="card">
 <h2>Результаты</h2>
-<p class="small">Здесь кандидаты лучше текущей планки на 2007–2021. Финальный контроль 2022–2026 закрыт до открытия кнопкой в разборе. Сортировка по гладкости. Нажмите строку для графика и примера сделки.</p>
+<p class="small">Здесь кандидаты лучше текущей планки на 2007–2021. Список автоматически сохраняется в этом браузере и восстанавливается при следующем открытии, отдельно для каждого таймфрейма. Финальный контроль 2022–2026 закрыт до открытия кнопкой в разборе. Сортировка по гладкости. Нажмите строку для графика и примера сделки.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Стратегия</th><th>Доходность/год</th><th>Просадка</th><th>Гладкость</th><th>Сделок</th><th class="hideMobile">2007–2011</th><th class="hideMobile">2012–2021</th><th class="hideMobile">Планка</th><th class="hideMobile">Статус</th></tr></thead>
 <tbody id="tbody"></tbody>
@@ -184,6 +184,7 @@ canvas{width:100%;height:380px;display:block}
 <li>Слабые стратегии приложение не показывает. Оно ищет дальше, пока не найдёт кандидата лучше номера один, максимум 500 стратегий за один поиск.</li>
 <li>Подождите, пока поиск закончится. Счётчик покажет, сколько стратегий проверено и сколько отсеяно.</li>
 <li>Если кандидат не нашёлся, можно нажать поиск ещё раз. Но помните: чем дольше ищем на одной истории, тем больше случайных победителей.</li>
+<li>Найденные кандидаты <b>сохраняются автоматически</b> в браузере. Можно спокойно закрыть вкладку: при следующем открытии приложения список сам восстановится в таблице, отдельно для D1, H4 и H1. Восстановление не считается новым поиском: счётчик попыток и планка от него не растут.</li>
 </ol>
 
 <h3>4. Как читать таблицу результатов</h3>
@@ -231,7 +232,9 @@ canvas{width:100%;height:380px;display:block}
 <li>Не открывайте контроль для каждой стратегии подряд. Каждое открытие ослабляет проверку, как если подсматривать ответы экзамена.</li>
 </ol>
 
-<h3>9. Журнал кандидатов и проверка на демо</h3>
+<h3>9. Автосохранение, журнал кандидатов и проверка на демо</h3>
+<p><b>Автосохранение.</b> После каждого поиска найденные кандидаты сами сохраняются в браузере, отдельно для таймфреймов D1, H4 и H1, и восстанавливаются при следующем открытии приложения или при переключении на этот таймфрейм. Открытый финальный контроль тоже запоминается. Сохраняются правила стратегии, а цифры при восстановлении пересчитываются на встроенной истории, поэтому они те же. Автосохранение живёт только в том же браузере и на том же устройстве: у версии на GitHub и у локального файла хранилища разные, находки между ними не переносятся. Очистка данных браузера удалит автосохранение. Импорт CSV очищает автосохранение D1, потому что данные изменились.</p>
+<p><b>Журнал кандидатов</b> — ручное сохранение выбранной стратегии с датой находки для демо-проверки и экспорта. Автосохранение его не заменяет.</p>
 <ol>
 <li>Когда стратегия прошла финальный контроль, нажмите <b>«Сохранить в журнал кандидатов»</b>.</li>
 <li>Журнал хранит дату находки, правила и цифры. Он находится в блоке «Журнал кандидатов».</li>
@@ -260,6 +263,7 @@ canvas{width:100%;height:380px;display:block}
 <li>Дата в виде 2026-12-16, инструмент например EURUSD, XAUUSD, BRENT или BTCUSD, дальше цены открытия, максимума, минимума и закрытия дня.</li>
 <li>Нажмите выбор файла, выберите CSV и нажмите <b>«Импортировать CSV»</b>.</li>
 <li>Приложение сначала проверит весь файл. Если есть ошибка, встроенные данные не изменятся.</li>
+<li>После успешного импорта автосохранение найденных стратегий D1 очищается: данные изменились, и старые цифры больше не верны. Автосохранения H4 и H1 не трогаются, счётчики попыток не сбрасываются.</li>
 </ol>
 
 <h3>12. Честные предупреждения</h3>
@@ -395,9 +399,15 @@ async function setTimeframe(tf){
   const marketSelect=document.getElementById("marketSelect");
   for(const opt of marketSelect.options)opt.disabled=(TF!=="D1"&&opt.value!=="fx");
   if(TF!=="D1")marketSelect.value="fx";
+  const restoredInfo=restoreAutosave(TF);
   render();renderProtection();renderInstruments();
-  status.textContent=TF==="D1"?"Таймфрейм D1: 19 инструментов. Нажмите «Найти стратегию лучше №1».":
-    "Таймфрейм "+TF+": 7 основных валютных пар, HistData 2005–2026. Расходы в тесте "+(TF==="H1"?"1,5 пункта":"1 пункт")+" на круг сделки, планка выше, чем на D1. Нажмите «Найти стратегию лучше №1».";
+  if(restoredInfo){
+    draw(results[0]);drawExample(results[0],0);renderAnalysis(results[0]);
+    status.textContent="Таймфрейм "+TF+". Восстановлены автоматически сохранённые стратегии "+TF+": "+restoredInfo.count+" шт., сохранены "+fmtSavedAt(restoredInfo.savedAt)+". Они пересчитаны на встроенной истории "+TF+". Это не новый поиск: счётчик попыток и планка не изменились. Можно открыть разбор, финальный контроль или искать дальше."+autosaveOtherTfNote(TF);
+  }else{
+    status.textContent=(TF==="D1"?"Таймфрейм D1: 19 инструментов. Нажмите «Найти стратегию лучше №1».":
+      "Таймфрейм "+TF+": 7 основных валютных пар, HistData 2005–2026. Расходы в тесте "+(TF==="H1"?"1,5 пункта":"1 пункт")+" на круг сделки, планка выше, чем на D1. Нажмите «Найти стратегию лучше №1».")+autosaveOtherTfNote(TF);
+  }
 }
 buildData();
 DATASETS.D1={DATA,IND,DATES,N,YEARS,MONTHS};
@@ -604,6 +614,66 @@ function complexity(s){
 function requiredRatio(s){return currentThreshold()+Math.max(0,complexity(s)-5)*0.02;}
 function betterThanFirst(r){r.complexity=complexity(r);r.required=requiredRatio(r);return r.passedPre&&r.cagrPre>0&&r.tradesPre>=30&&r.ratioPre>r.required;}
 function saveCounters(){lsSet("sl_total_tested",totalTested);lsSet("sl_total_rejected",totalRejected);lsSet("sl_control_opens",controlOpens);}
+// Автосохранение найденных кандидатов: параметры стратегии, а не сделки и кривая.
+// При восстановлении backtest пересчитывается на текущих данных, поэтому цифры те же,
+// а счётчик попыток и планка не меняются: восстановление не считается новой попыткой.
+const AUTOSAVE_LIMIT=50;
+function autosaveEntry(r){
+  return {type:r.type,name:r.name||"",fast:r.fast,slow:r.slow,period:r.period,level:r.level,mult:r.mult,
+    stopAtr:r.stopAtr,targetR:r.targetR,maxDays:r.maxDays,trendFilter:r.trendFilter,
+    pairs:r.pairs.slice(),market:r.market,tf:r.tf||TF,title:r.title,typeName:r.typeName,rules:r.rules,
+    shortHistory:!!r.shortHistory,finalOpened:!!r.finalOpened,
+    complexity:r.complexity||complexity(r),required:r.required||requiredRatio(r)};
+}
+function saveAutosave(){
+  if(!results.length)return;
+  lsSet("sl_autosave_"+TF,{tf:TF,savedAt:new Date().toISOString(),items:results.slice(0,AUTOSAVE_LIMIT).map(autosaveEntry)});
+}
+function loadAutosave(tf){
+  const v=lsGet("sl_autosave_"+tf,null);
+  if(!v||!Array.isArray(v.items)||!v.items.length)return null;
+  return v;
+}
+function fmtSavedAt(iso){
+  const d=new Date(iso);
+  return isNaN(d.getTime())?String(iso||""):d.toLocaleString("ru-RU");
+}
+function autosaveOtherTfNote(currentTf){
+  const parts=[];
+  for(const tf of ["D1","H4","H1"]){
+    if(tf===currentTf)continue;
+    const v=loadAutosave(tf);
+    if(v)parts.push(tf+": "+v.items.length+" шт. от "+fmtSavedAt(v.savedAt));
+  }
+  return parts.length?(" Также есть автоматически сохранённые находки на других таймфреймах ("+parts.join("; ")+"). Переключите таймфрейм вверху приложения, и они восстановятся."):"";
+}
+function restoreAutosave(tf){
+  const saved=loadAutosave(tf);
+  if(!saved)return null;
+  const restored=[];
+  for(const it of saved.items.slice(0,AUTOSAVE_LIMIT)){
+    try{
+      if(!it||!it.type||!Array.isArray(it.pairs)||!it.pairs.length)continue;
+      if(it.pairs.some(pair=>!DATA[pair]))continue;
+      const strat={type:it.type,name:it.name||it.type,fast:it.fast,slow:it.slow,period:it.period,level:it.level,mult:it.mult,
+        stopAtr:it.stopAtr,targetR:it.targetR,maxDays:it.maxDays,trendFilter:it.trendFilter,
+        pairs:it.pairs.slice(),market:it.market,tf:tf,
+        title:it.title||"Восстановленная стратегия",typeName:it.typeName||"",rules:it.rules||"",shortHistory:!!it.shortHistory};
+      const r=backtest(strat);
+      r.finalOpened=!!it.finalOpened;
+      r.complexity=(typeof it.complexity==="number")?it.complexity:complexity(r);
+      r.required=(typeof it.required==="number")?it.required:requiredRatio(r);
+      if(r.title)usedNames.add(r.title);
+      usedKeys.add(JSON.stringify({type:strat.type,name:strat.name,fast:strat.fast,slow:strat.slow,period:strat.period,
+        level:strat.level,mult:strat.mult,stopAtr:strat.stopAtr,targetR:strat.targetR,maxDays:strat.maxDays,
+        trendFilter:strat.trendFilter,pairs:strat.pairs,market:strat.market,tf:strat.tf}));
+      restored.push(r);
+    }catch(e){/* одна битая запись не должна ломать восстановление остальных */}
+  }
+  if(!restored.length)return null;
+  results=restored;selectedResult=results[0];
+  return {count:restored.length,savedAt:saved.savedAt};
+}
 function renderProtection(){
   const el=document.getElementById("protectionInfo");if(!el)return;
   el.innerHTML=`<div class="grid">
@@ -896,6 +966,7 @@ function openFinalControl(){
   if(selectedResult.finalOpened){alert("Финальный контроль для этой стратегии уже открыт.");return;}
   if(!confirm("Открыть финальный контроль 2022–2026 для выбранной стратегии? После открытия этот период перестанет быть невидимым, счётчик открытий увеличится."))return;
   selectedResult.finalOpened=true;controlOpens++;saveCounters();renderProtection();
+  saveAutosave();
   saveToJournal(selectedResult);render();draw(selectedResult);drawExample(selectedResult,0);renderAnalysis(selectedResult);
 }
 function parseImportCsv(text){
@@ -928,7 +999,8 @@ async function importCsv(){
     for(const r of rows)map.set(r.date+"|"+r.pair,r);
     importedRows=[...map.values()].sort((a,b)=>a.date-b.date);
     lsSet("sl_imported_rows",importedRows);buildData();DATASETS.D1={DATA,IND,DATES,N,YEARS,MONTHS};signalCache.clear();results=[];selectedResult=null;render();renderProtection();
-    status.textContent="Импорт готов: строк "+rows.length+". История теперь до "+fmtDate(N-1)+". Старые результаты очищены, ищите заново. Счётчики попыток не сброшены.";
+    try{localStorage.removeItem("sl_autosave_D1");}catch(e){}
+    status.textContent="Импорт готов: строк "+rows.length+". История теперь до "+fmtDate(N-1)+". Старые результаты очищены, ищите заново. Автосохранение найденных стратегий D1 тоже очищено, потому что данные изменились и старые цифры больше не верны. Автосохранения H4 и H1 не тронуты. Счётчики попыток не сброшены.";
   }catch(e){status.textContent="Импорт не выполнен, данные не изменены: "+e.message;}
 }
 
@@ -950,8 +1022,9 @@ function generate(){
     foundThisSearch+=better.length;
     totalRejected+=batch.length-better.length;saveCounters();renderProtection();
     results=results.concat(better).sort((a,b)=>visibleMetrics(b).ratio-visibleMetrics(a).ratio);
+    if(better.length)saveAutosave();
     render();
-    status.textContent=`Таймфрейм ${TF}. Проверено всего за всё время, все таймфреймы вместе: ${totalTested}. Отсеяно: ${totalRejected}. Текущая планка гладкости: ${currentThreshold().toFixed(3)}. В этом поиске проверено: ${checkedThisSearch}, найдено кандидатов лучше планки на 2007–2021: ${foundThisSearch}. Финальный контроль 2022–2026 закрыт.`;
+    status.textContent=`Таймфрейм ${TF}. Проверено всего за всё время, все таймфреймы вместе: ${totalTested}. Отсеяно: ${totalRejected}. Текущая планка гладкости: ${currentThreshold().toFixed(3)}. В этом поиске проверено: ${checkedThisSearch}, найдено кандидатов лучше планки на 2007–2021: ${foundThisSearch}. Финальный контроль 2022–2026 закрыт.`+(foundThisSearch>0?" Найденные кандидаты автоматически сохранены в этом браузере: при следующем открытии приложения они восстановятся сами, сохранять вручную не нужно.":"");
     if(foundThisSearch===0&&checkedThisSearch<maxPerSearch){
       setTimeout(step,10);return;
     }
@@ -985,6 +1058,17 @@ function renderInstruments(){
   <p class="small">Фьючерсные ряды нефти и металлов и индексные ряды отличаются от CFD-котировок брокера: ролловер, спред и часы торгов другие. Криптовалюты BTC с 2014 года и ETH с 2017 года не имеют полного контроля 2007–2011, поэтому их кандидаты помечены и планка для них выше.</p>`;
 }
 renderProtection();renderJournal();renderInstruments();
+(function restoreOnLoad(){
+  const status=document.getElementById("status");
+  const info=restoreAutosave("D1");
+  if(info){
+    render();draw(results[0]);drawExample(results[0],0);renderAnalysis(results[0]);
+    status.textContent="Восстановлены автоматически сохранённые стратегии D1: "+info.count+" шт., сохранены "+fmtSavedAt(info.savedAt)+". Они пересчитаны на встроенной истории"+(importedRows.length?" с учётом ранее импортированных строк CSV":"")+". Это не новый поиск: счётчик попыток и планка не изменились. Можно открыть разбор, финальный контроль или искать дальше."+autosaveOtherTfNote("D1");
+  }else{
+    const note=autosaveOtherTfNote("D1");
+    if(note)status.textContent="Нажмите «Найти стратегию лучше №1»."+note;
+  }
+})();
 document.getElementById("buyExampleBtn").onclick=()=>{if(selectedResult)drawExample(selectedResult,1);};
 document.getElementById("sellExampleBtn").onclick=()=>{if(selectedResult)drawExample(selectedResult,-1);};
 document.getElementById("themeBtn").onclick=e=>{document.body.classList.toggle("dark");e.target.textContent=document.body.classList.contains("dark")?"Светлая тема":"Тёмная тема";if(results.length)draw(results[0]);};
