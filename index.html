@@ -94,6 +94,8 @@ canvas{width:100%;height:380px;display:block}
 <h2>Журнал кандидатов</h2>
 <p class="small">Найденные стратегии теперь сохраняются автоматически в этом браузере после каждого поиска и сами восстанавливаются при следующем открытии приложения, отдельно для D1, H4 и H1. Вручную сохранять список результатов больше не нужно. Журнал кандидатов — другое: сюда вы сами сохраняете выбранного кандидата с датой находки, правилами и цифрами для проверки на демо и экспорта. Настоящая проверка — только на будущих данных после даты находки, на демо. Старая история уже видела стратегия, будущее — нет. Автосохранение и журнал живут в том же браузере и на том же устройстве: у версии на GitHub и у локального файла хранилища разные, поэтому находки из одной версии в другой не появятся. Очистка данных браузера удалит и автосохранение, и журнал.</p>
 <button id="journalExportBtn" class="secondary">Экспорт журнала</button>
+<button id="exportAllBtn">Скачать все сохранённые стратегии (журнал + автосейв D1/H4/H1)</button>
+<p class="small">Чтобы Tinka проверила все сохранённые стратегии, нажмите кнопку выше и пришлите скачанный файл strategy-lab-all-saved.json в чат. Обычный «Экспорт журнала» автосейв не включает: если стратегии не сохранялись вручную в журнал, тот файл будет пустым.</p>
 <div id="journalList"><p class="small">Журнал пока пуст.</p></div>
 </div>
 
@@ -1043,6 +1045,15 @@ document.getElementById("tfSelect").onchange=async e=>{
 document.getElementById("finalBtn").onclick=()=>openFinalControl();
 document.getElementById("saveJournalBtn").onclick=()=>{if(!selectedResult){alert("Сначала найдите кандидата.");return;}saveToJournal(selectedResult);alert("Сохранено в журнал кандидатов.");};
 document.getElementById("journalExportBtn").onclick=()=>download("strategy-lab-journal.json",JSON.stringify(journal,null,2),"application/json");
+document.getElementById("exportAllBtn").onclick=()=>{
+  const payload={app:"StrategyLab",kind:"all-saved-strategies",exportedAt:new Date().toISOString(),
+    journal:lsGet("sl_journal",[]),
+    autosave:{D1:lsGet("sl_autosave_D1",null),H4:lsGet("sl_autosave_H4",null),H1:lsGet("sl_autosave_H1",null)},
+    counters:{totalTested:lsGet("sl_total_tested",0),totalRejected:lsGet("sl_total_rejected",0),controlOpens:lsGet("sl_control_opens",0)}};
+  const count=payload.journal.length+["D1","H4","H1"].reduce((n,tf)=>n+((payload.autosave[tf]&&payload.autosave[tf].items)?payload.autosave[tf].items.length:0),0);
+  if(!count){alert("Сохранённых стратегий в этом браузере нет: журнал и автосейв пусты.");return;}
+  download("strategy-lab-all-saved.json",JSON.stringify(payload,null,2),"application/json");
+};
 document.getElementById("importBtn").onclick=()=>importCsv();
 function renderInstruments(){
   const el=document.getElementById("instrumentsInfo");if(!el)return;
