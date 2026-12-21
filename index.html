@@ -44,13 +44,15 @@ canvas{width:100%;height:380px;display:block}
 <h1>Лаборатория стратегий</h1>
 <p class="sub">Приложение само придумывает торговые стратегии, тестирует их на встроенной истории валют, металлов, нефти, индексов и криптовалют и показывает результаты. Работает без интернета и без Muse.</p>
 <p><button id="helpBtn" class="helpBtn">📖 Инструкция: как пользоваться</button></p>
+<div class="card warn" id="dataFreshness" style="display:none"></div>
+<div class="card warn" id="storageError" style="display:none"></div>
 
 <div class="card">
 <p><strong>Таймфрейм:</strong> <select id="tfSelect" style="font-size:19px;padding:10px;border-radius:10px">
 <option value="D1">D1 — дневные свечи, 19 инструментов</option>
 <option value="H4">H4 — 4 часа, 7 основных валютных пар, 2005–2026</option>
 <option value="H1">H1 — 1 час, 7 основных валютных пар, 2005–2026</option></select></p>
-<p class="small" id="tfInfo">D1: 19 инструментов, история в основном с 2005 года. H4 и H1: только 7 основных валютных пар (EUR/USD, GBP/USD, AUD/USD, NZD/USD, USD/JPY, USD/CAD, USD/CHF), HistData, 2005–2026, NZD/USD с августа 2005 года. <b>На H4 и особенно на H1 расходы важнее:</b> сделок больше, движение одной свечи меньше, спред и проскальзывание съедают преимущество. Поэтому издержки в тесте H4 — 1 пункт, H1 — 1,5 пункта на круг сделки, а планка гладкости для внутридневных стратегий выше. Счётчик попыток общий для всех таймфреймов и не сбрасывается при переключении. Цены H4/H1 в файле округлены до пункта.</p>
+<p class="small" id="tfInfo">D1: 19 инструментов, история в основном с 2005 года. H4 и H1: только 7 основных валютных пар (EUR/USD, GBP/USD, AUD/USD, NZD/USD, USD/JPY, USD/CAD, USD/CHF), 2005–2026, NZD/USD с августа 2005 года. Основная история HistData, свежий хвост с 13.11.2026 добавлен из Yahoo Finance (часовые свечи, для H4 — агрегация), поэтому на стыке источников цены могут отличаться на несколько пунктов, а воскресных вечерних часов Yahoo в хвосте нет. <b>На H4 и особенно на H1 расходы важнее:</b> сделок больше, движение одной свечи меньше, спред и проскальзывание съедают преимущество. Поэтому издержки в тесте H4 — 1 пункт, H1 — 1,5 пункта на круг сделки, а планка гладкости для внутридневных стратегий выше. Счётчик попыток общий для всех таймфреймов и не сбрасывается при переключении. Цены H4/H1 в файле округлены до пункта.</p>
 <p><strong>Рынок:</strong> <select id="marketSelect" style="font-size:19px;padding:10px;border-radius:10px">
 <option value="fx">Валюты: 10 пар</option><option value="metals">Металлы: золото и серебро</option>
 <option value="oil">Нефть: Brent и WTI</option><option value="indices">Индексы: S&amp;P 500, Nasdaq, DAX</option>
@@ -86,7 +88,7 @@ canvas{width:100%;height:380px;display:block}
 <div class="card" id="protectionCard">
 <h2>Защита от самообмана</h2>
 <div id="protectionInfo"></div>
-<p class="small">Планка гладкости: 0,316 + 0,05 × log10(1 + всего проверено / 100). Простыми словами: каждые примерно в 10 раз больше попыток добавляют +0,05 к требуемой гладкости. Одна стратегия из десяти с высокой гладкостью интересна, одна из тысячи — почти наверняка случайность.</p>
+<p class="small">Планка гладкости: 0,316 + 0,05 × log10(1 + всего проверено / 100) + 0,01 за каждое открытие финального контроля (максимум +0,10). Открытия контроля тоже поднимают планку: период 2022–2026 после открытия уже не невидимый. Простыми словами: каждые примерно в 10 раз больше попыток добавляют +0,05 к требуемой гладкости. Одна стратегия из десяти с высокой гладкостью интересна, одна из тысячи — почти наверняка случайность.</p>
 <p class="small">Сложность тоже повышает планку: базовая сложность 5 без штрафа, каждый параметр или фильтр сверх этого добавляет +0,02 к требуемой гладкости конкретной стратегии.</p>
 </div>
 
@@ -96,6 +98,10 @@ canvas{width:100%;height:380px;display:block}
 <button id="journalExportBtn" class="secondary">Экспорт журнала</button>
 <button id="exportAllBtn">Скачать все сохранённые стратегии (журнал + автосейв D1/H4/H1)</button>
 <p class="small">Чтобы Tinka проверила все сохранённые стратегии, нажмите кнопку выше и пришлите скачанный файл strategy-lab-all-saved.json в чат. Обычный «Экспорт журнала» автосейв не включает: если стратегии не сохранялись вручную в журнал, тот файл будет пустым.</p>
+<p class="small"><b>Восстановление из файла.</b> Если браузер очистили или вы переехали на другое устройство, выберите ранее скачанный файл strategy-lab-all-saved.json (или strategy-lab-journal.json) и нажмите «Импортировать сохранённое». Журнал и автосейв объединятся с текущими без удаления, счётчики попыток и открытий контроля возьмутся по максимуму, чтобы планка не понизилась.</p>
+<input type="file" id="stateImportFile" accept=".json,application/json">
+<button id="stateImportBtn" class="secondary">Импортировать сохранённое (журнал + автосейв + счётчики)</button>
+<p id="stateImportStatus" class="small"></p>
 <div id="journalList"><p class="small">Журнал пока пуст.</p></div>
 </div>
 
@@ -231,12 +237,13 @@ canvas{width:100%;height:380px;display:block}
 <li>Сначала выберите одного лучшего кандидата по таблице и разбору.</li>
 <li>Только потом нажмите <b>«Открыть финальный контроль 2022–2026»</b> в полном разборе.</li>
 <li>Если стратегия в плюсе и на 2022–2026, она прошла финальный контроль.</li>
-<li>Не открывайте контроль для каждой стратегии подряд. Каждое открытие ослабляет проверку, как если подсматривать ответы экзамена.</li>
+<li>Не открывайте контроль для каждой стратегии подряд. Каждое открытие ослабляет проверку, как если подсматривать ответы экзамена, и поднимает планку гладкости на 0,01 (максимум +0,10) для следующих поисков.</li>
 </ol>
 
 <h3>9. Автосохранение, журнал кандидатов и проверка на демо</h3>
 <p><b>Автосохранение.</b> После каждого поиска найденные кандидаты сами сохраняются в браузере, отдельно для таймфреймов D1, H4 и H1, и восстанавливаются при следующем открытии приложения или при переключении на этот таймфрейм. Открытый финальный контроль тоже запоминается. Сохраняются правила стратегии, а цифры при восстановлении пересчитываются на встроенной истории, поэтому они те же. Автосохранение живёт только в том же браузере и на том же устройстве: у версии на GitHub и у локального файла хранилища разные, находки между ними не переносятся. Очистка данных браузера удалит автосохранение. Импорт CSV очищает автосохранение D1, потому что данные изменились.</p>
 <p><b>Журнал кандидатов</b> — ручное сохранение выбранной стратегии с датой находки для демо-проверки и экспорта. Автосохранение его не заменяет.</p>
+<p><b>Перенос и восстановление.</b> Кнопка «Скачать все сохранённые стратегии» сохраняет журнал, автосейв D1/H4/H1 и счётчики в один файл. В блоке журнала есть импорт этого файла обратно: записи объединяются без удаления, счётчики берутся по максимуму. Так находки можно перенести на другой телефон или восстановить после очистки браузера.</p>
 <ol>
 <li>Когда стратегия прошла финальный контроль, нажмите <b>«Сохранить в журнал кандидатов»</b>.</li>
 <li>Журнал хранит дату находки, правила и цифры. Он находится в блоке «Журнал кандидатов».</li>
@@ -295,8 +302,15 @@ let DATES=[],N=0,YEARS=[],MONTHS=[],DATA={},IND={};
 let TF="D1";const TF_PAIRS=["EURUSD","GBPUSD","AUDUSD","NZDUSD","USDJPY","USDCAD","USDCHF"];
 const DATASETS={};const signalCache=new Map();
 const RAW_INTRA=window.SL_RAW_INTRA;
-function lsGet(k,def){try{const v=localStorage.getItem(k);return v===null?def:JSON.parse(v);}catch(e){return def;}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function showStorageError(msg){
+  try{const el=document.getElementById("storageError");if(el){el.style.display="block";
+    el.innerHTML="<strong>Проблема с сохранением в браузере.</strong> "+msg+
+    " Ваши уже сохранённые стратегии при этом не удаляются, но новые могут не записаться. Скачайте файл «Скачать все сохранённые стратегии» в блоке журнала, чтобы не потерять находки.";}}catch(e){}
+}
+function lsGet(k,def){try{const v=localStorage.getItem(k);return v===null?def:JSON.parse(v);}
+  catch(e){showStorageError("Не удалось прочитать сохранённые данные ("+k+"): "+e.message+".");return def;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}
+  catch(e){showStorageError("Не удалось записать данные ("+k+"): "+e.message+". Возможно, хранилище браузера переполнено или запрещено.");return false;}}
 let importedRows=lsGet("sl_imported_rows",[]);
 function undelta(a){const out=new Array(a.length);let s=0;for(let i=0;i<a.length;i++){s+=a[i];out[i]=s;}return out;}
 function buildData(){
@@ -304,7 +318,10 @@ function buildData(){
   for(const p of PAIRS){
     const meta=META[p],dates=undelta(RAW.series[p].d),vals=undelta(RAW.series[p].v);
     const map=new Map();
-    dates.forEach((d,i)=>map.set(d,[vals[i*4]/meta.scale,vals[i*4+1]/meta.scale,vals[i*4+2]/meta.scale,vals[i*4+3]/meta.scale]));
+    dates.forEach((d,i)=>{let o=vals[i*4]/meta.scale,h=vals[i*4+1]/meta.scale,l=vals[i*4+2]/meta.scale,c=vals[i*4+3]/meta.scale;
+      if(!(o>0&&h>0&&l>0&&c>0))return; // нулевые и битые бары не используем
+      h=Math.max(h,o,c);l=Math.min(l,o,c); // чиним нарушения high/low от округления
+      map.set(d,[o,h,l,c]);});
     for(const r of importedRows)if(r.pair===p)map.set(r.date,[r.open,r.high,r.low,r.close]);
     const ds=[...map.keys()].sort((a,b)=>a-b),n=ds.length;
     const o=new Float64Array(n),h=new Float64Array(n),l=new Float64Array(n),c=new Float64Array(n);
@@ -314,9 +331,14 @@ function buildData(){
   DATES=DATA.EURUSD.dates;N=DATA.EURUSD.n;YEARS=DATA.EURUSD.years;MONTHS=DATA.EURUSD.months;
   for(const p of PAIRS){const d=DATA[p],n=d.n;const e12=ema(d.c,12,n),e26=ema(d.c,26,n);
     const macd=new Float64Array(n);for(let i=0;i<n;i++)macd[i]=e12[i]-e26[i];
-    IND[p]={ema10:ema(d.c,10,n),ema20:ema(d.c,20,n),ema50:ema(d.c,50,n),ema200:ema(d.c,200,n),sma20:sma(d.c,20,n),sma200:sma(d.c,200,n),
+    IND[p]={ema5:ema(d.c,5,n),ema8:ema(d.c,8,n),ema10:ema(d.c,10,n),ema12:ema(d.c,12,n),ema20:ema(d.c,20,n),
+    ema21:ema(d.c,21,n),ema30:ema(d.c,30,n),ema50:ema(d.c,50,n),ema80:ema(d.c,80,n),ema200:ema(d.c,200,n),
+    sma20:sma(d.c,20,n),sma200:sma(d.c,200,n),
     atr:atr(d,14),rsi2:rsi(d.c,2,n),rsi14:rsi(d.c,14,n),stoch:stoch(d,14),macd,macdSig:ema(macd,9,n),
-    donHi20:channel(d,20,true),donLo20:channel(d,20,false),donHi55:channel(d,55,true),donLo55:channel(d,55,false),...pivotLevels(d)};}
+    donHi7:channel(d,7,true),donLo7:channel(d,7,false),donHi10:channel(d,10,true),donLo10:channel(d,10,false),
+    donHi14:channel(d,14,true),donLo14:channel(d,14,false),donHi20:channel(d,20,true),donLo20:channel(d,20,false),
+    donHi30:channel(d,30,true),donLo30:channel(d,30,false),donHi55:channel(d,55,true),donLo55:channel(d,55,false),
+    ...pivotLevels(d)};}
 }
 function ema(c,p,n){const out=new Float64Array(n),k=2/(p+1);let v=c[0];for(let i=0;i<n;i++){v=i?v+(c[i]-v)*k:c[i];out[i]=v;}return out;}
 function sma(c,p,n){const out=new Float64Array(n);let s=0;for(let i=0;i<n;i++){s+=c[i];if(i>=p)s-=c[i-p];out[i]=s/Math.min(i+1,p);}return out;}
@@ -350,9 +372,14 @@ function buildIndicators(){
   IND={};
   for(const p of Object.keys(DATA)){const d=DATA[p],n=d.n;const e12=ema(d.c,12,n),e26=ema(d.c,26,n);
     const macd=new Float64Array(n);for(let i=0;i<n;i++)macd[i]=e12[i]-e26[i];
-    IND[p]={ema10:ema(d.c,10,n),ema20:ema(d.c,20,n),ema50:ema(d.c,50,n),ema200:ema(d.c,200,n),sma20:sma(d.c,20,n),sma200:sma(d.c,200,n),
+    IND[p]={ema5:ema(d.c,5,n),ema8:ema(d.c,8,n),ema10:ema(d.c,10,n),ema12:ema(d.c,12,n),ema20:ema(d.c,20,n),
+    ema21:ema(d.c,21,n),ema30:ema(d.c,30,n),ema50:ema(d.c,50,n),ema80:ema(d.c,80,n),ema200:ema(d.c,200,n),
+    sma20:sma(d.c,20,n),sma200:sma(d.c,200,n),
     atr:atr(d,14),rsi2:rsi(d.c,2,n),rsi14:rsi(d.c,14,n),stoch:stoch(d,14),macd,macdSig:ema(macd,9,n),
-    donHi20:channel(d,20,true),donLo20:channel(d,20,false),donHi55:channel(d,55,true),donLo55:channel(d,55,false),...pivotLevels(d)};}
+    donHi7:channel(d,7,true),donLo7:channel(d,7,false),donHi10:channel(d,10,true),donLo10:channel(d,10,false),
+    donHi14:channel(d,14,true),donLo14:channel(d,14,false),donHi20:channel(d,20,true),donLo20:channel(d,20,false),
+    donHi30:channel(d,30,true),donLo30:channel(d,30,false),donHi55:channel(d,55,true),donLo55:channel(d,55,false),
+    ...pivotLevels(d)};}
 }
 async function decodeIntraday(tf){
   if(DATASETS[tf])return DATASETS[tf];
@@ -375,7 +402,7 @@ async function decodeIntraday(tf){
       const oo=i?prevC+dOpen:dOpen;
       const cc=oo+dClose;
       const hh=Math.max(oo,cc)+dHi,ll=Math.min(oo,cc)-dLo;
-      o[i]=oo/scale;h[i]=hh/scale;l[i]=ll/scale;c[i]=cc/scale;
+      o[i]=oo/scale;h[i]=Math.max(hh,oo,cc)/scale;l[i]=Math.min(ll,oo,cc)/scale;c[i]=cc/scale;
       const date=new Date(t*3600000);
       dates[i]=date.getUTCFullYear()*10000+(date.getUTCMonth()+1)*100+date.getUTCDate();
       years[i]=date.getUTCFullYear();months[i]=date.getUTCMonth()+1;times[i]=t;
@@ -496,9 +523,9 @@ function signal(s,p,i){
   if(i<220)return 0;
   let dir=0;
   switch(s.type){
-    case "emaCross":{const f=s.fast<=10?x.ema10:x.ema20,sl=s.slow<=30?x.ema50:x.ema200;
+    case "emaCross":{const f=x["ema"+s.fast]||x.ema10,sl=x["ema"+s.slow]||x.ema50;
       if(f[i-1]<=sl[i-1]&&f[i]>sl[i])dir=1;else if(f[i-1]>=sl[i-1]&&f[i]<sl[i])dir=-1;break;}
-    case "donchian":{const hi=s.period>30?x.donHi55:x.donHi20,lo=s.period>30?x.donLo55:x.donLo20;
+    case "donchian":{const hi=x["donHi"+s.period]||x.donHi20,lo=x["donLo"+s.period]||x.donLo20;
       if(d.c[i]>hi[i])dir=1;else if(d.c[i]<lo[i])dir=-1;break;}
     case "rsiMean": if(d.c[i]>x.sma200[i]&&x.rsi2[i]<s.level)dir=1;else if(d.c[i]<x.sma200[i]&&x.rsi2[i]>100-s.level)dir=-1;break;
     case "atrExpand":{const range=d.h[i]-d.l[i];
@@ -604,7 +631,8 @@ let results=[],usedKeys=new Set(),selectedResult=null;
 let totalTested=lsGet("sl_total_tested",0),totalRejected=lsGet("sl_total_rejected",0);
 let controlOpens=lsGet("sl_control_opens",0);
 let journal=lsGet("sl_journal",[]);
-function currentThreshold(){return BENCH.ratio+0.05*Math.log10(1+totalTested/100);}
+function controlPenalty(){return Math.min(0.10,0.01*Math.max(0,controlOpens));}
+function currentThreshold(){return BENCH.ratio+0.05*Math.log10(1+totalTested/100)+controlPenalty();}
 function complexity(s){
   let c=3; // стоп, цель, максимум дней
   if(["emaCross"].includes(s.type))c+=2;
@@ -676,13 +704,37 @@ function restoreAutosave(tf){
   results=restored;selectedResult=results[0];
   return {count:restored.length,savedAt:saved.savedAt};
 }
+function fmtMetaDate(v){const s=String(v);return s.length===8?(s.slice(6,8)+"."+s.slice(4,6)+"."+s.slice(0,4)):s;}
+function ageDaysFromMetaDate(v){const s=String(v);let d;
+  if(s.length===8)d=new Date(Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8)));
+  else d=new Date(s.replace(" ","T")+":00Z");
+  return isNaN(d.getTime())?null:Math.floor((Date.now()-d.getTime())/86400000);}
+function renderFreshness(){
+  const el=document.getElementById("dataFreshness");if(!el)return;
+  const majors=["EURUSD","GBPUSD","AUDUSD","NZDUSD","USDJPY","USDCAD","USDCHF"];
+  const d1MajorsTo=majors.map(p=>META[p].to).sort()[0];
+  const d1OtherTo=PAIRS.filter(p=>!majors.includes(p)).map(p=>META[p].to).sort()[0];
+  const h4To=RAW_INTRA.meta.H4.EURUSD.to,h1To=RAW_INTRA.meta.H1.EURUSD.to;
+  const ages=[ageDaysFromMetaDate(d1MajorsTo),ageDaysFromMetaDate(d1OtherTo),ageDaysFromMetaDate(h4To),ageDaysFromMetaDate(h1To)].filter(a=>a!==null);
+  const maxAge=ages.length?Math.max(...ages):0;
+  el.style.display="block";
+  el.innerHTML="<strong>Свежесть встроенных данных</strong> (обновлено 21.12.2026). "+
+    "D1 основные валюты: по свечу "+fmtMetaDate(d1MajorsTo)+" (свеча начинается вечером этого дня, торги по следующий рабочий день). "+
+    "D1 остальные инструменты: по "+fmtMetaDate(d1OtherTo)+". "+
+    "H4: по "+h4To+" UTC, H1: по "+h1To+" UTC. "+
+    (maxAge>10?("<b>Внимание: часть данных устарела примерно на "+maxAge+" дн.</b> Результаты на старом хвосте не показывают последние недели рынка. "):
+      "Данные свежие, отставание только на последние незакрытые свечи. ")+
+    "Свежий хвост основных валют с середины ноября 2026 добавлен из Yahoo Finance (часовые свечи с агрегацией в D1/H4), основная история — HistData: на стыке источников возможны расхождения в несколько пунктов и нет воскресных вечерних часов. "+
+    "Повреждённые бары почищены: нулевые свечи NZD/USD убраны, high/low расширены до open/close там, где округление их ломало. Календари у инструментов разные (валюты, биржи и крипта торгуются в разные дни), это нормально и показано в таблице инструментов.";
+}
 function renderProtection(){
   const el=document.getElementById("protectionInfo");if(!el)return;
   el.innerHTML=`<div class="grid">
   <div class="stat"><span>Всего проверено за всё время</span><b>${totalTested}</b>Отсеяно: ${totalRejected}</div>
-  <div class="stat"><span>Текущая планка гладкости</span><b>${currentThreshold().toFixed(3)}</b>База номера один 0,316 плюс рост за число попыток</div>
-  <div class="stat"><span>Финальный контроль 2022–2026</span><b>Открытий: ${controlOpens}</b>Каждое открытие ослабляет контроль, потому что период перестаёт быть невидимым</div>
+  <div class="stat"><span>Текущая планка гладкости</span><b>${currentThreshold().toFixed(3)}</b>База номера один 0,316 плюс рост за число попыток и +${controlPenalty().toFixed(2)} за открытия контроля</div>
+  <div class="stat"><span>Финальный контроль 2022–2026</span><b>Открытий: ${controlOpens}</b>Каждое открытие поднимает планку на 0,01 (сейчас +${controlPenalty().toFixed(2)}, максимум +0,10): период перестаёт быть невидимым</div>
   </div>`;
+  renderFreshness();
   const hi=document.getElementById("historyInfo");
   if(hi)hi.textContent=TF==="D1"?("Встроенная история D1: "+fmtDate(0)+" — "+fmtDate(N-1)+". Импортированных строк: "+importedRows.length+". Импорт CSV обновляет только D1.")
     :("Встроенная история "+TF+": 7 основных валютных пар, HistData, "+RAW_INTRA.meta[TF].EURUSD.from+" — "+RAW_INTRA.meta[TF].EURUSD.to+" UTC, NZD/USD с "+RAW_INTRA.meta[TF].NZDUSD.from+". Импорт CSV доступен только для D1.");
@@ -868,17 +920,25 @@ function download(name,text,type){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();
 }
 function rulesText(r){
- const a=analyze(r),v=verdict(r,a);
+ const a=analyze(r),v=verdict(r,a),m=visibleMetrics(r);
+ const period=r.finalOpened?"2007-2026 (финальный контроль открыт)":"2007-2021 (финальный контроль 2022-2026 закрыт, его цифры здесь не показаны)";
  return "Стратегия «"+r.title+"»\n"+r.typeName+"\n\nПравила: "+r.rules+"\nИнструменты: "+r.pairs.map(p=>META[p].name+" ["+META[p].mt4+"]").join(", ")+
- "\nТаймфрейм: "+(r.tf||"D1")+". Риск 0,5% на сделку, расходы "+(r.tf==="H1"?"1,5 пункта":"1 пункт")+" у основных валют, своп не включён.\nДоходность "+fmtPct(r.cagr)+" в год, просадка "+fmtPct(r.maxDD)+
- ", гладкость "+r.ratio.toFixed(3)+", сделок "+r.trades+" ("+a.tradesPerYear.toFixed(1)+" в год).\nОжидание "+
+ "\nТаймфрейм: "+(r.tf||"D1")+". Риск 0,5% на сделку, расходы "+(r.tf==="H1"?"1,5 пункта":"1 пункт")+" у основных валют, своп не включён.\n"+
+ "Период цифр ниже: "+period+".\nДоходность "+fmtPct(m.cagr)+" в год, просадка "+fmtPct(m.maxDD)+
+ ", гладкость "+m.ratio.toFixed(3)+", сделок "+m.trades+" ("+a.tradesPerYear.toFixed(1)+" в год).\nОжидание "+
  a.expectancy.toFixed(3)+"R, profit factor "+a.pf.toFixed(2)+", выигрышных "+a.winPct.toFixed(0)+"%.\n"+
  "Отрезки R: 2007-2011 "+fmtR(r.seg.before)+", 2012-2021 "+fmtR(r.seg.train)+", 2022-2026 "+(r.finalOpened?fmtR(r.seg.after):"заперт")+".\n"+
- "Вердикт: "+v.text+"\nТолько демо. Отбор на той же истории завышает результат.\n";
+ "Вердикт: "+(r.finalOpened?v.text:"пока только кандидат, финальный контроль не открыт.")+"\nТолько демо. Отбор на той же истории завышает результат.\n";
+}
+function strategyMagic(r){
+ const key=[r.type,r.tf||"D1",r.fast,r.slow,r.period,r.level,r.mult,r.stopAtr,r.targetR,r.maxDays,r.trendFilter,(r.pairs||[]).join(",")].join("|");
+ let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619);}
+ return 20260000+(Math.abs(h)%900000);
 }
 function mq4Text(r){
  const pairs=r.pairs.map(p=>META[p].mt4).join(",");
  const TFQ="PERIOD_"+(r.tf||"D1");
+ const magic=strategyMagic(r);
  return `//+------------------------------------------------------------------+
  //| ${r.title} - сгенерировано Лабораторией стратегий                |
  //| ${r.rules}
@@ -892,12 +952,13 @@ input double RiskPercent=0.5;
 input double StopAtr=${r.stopAtr};
 input double TargetR=${r.targetR};
 input int MaxBars=${r.maxDays};
-input int Magic=20261220;
+input int Magic=${magic}; // уникальный magic именно этой стратегии, не меняйте без причины: по нему советник отличает свои сделки
+input double MaxSpreadStopFraction=0.25; // пропуск входа, если спред больше этой доли стопа
 input string PairsList="${pairs}";
 string g_pairs[];datetime g_lastBar=0;
 int OnInit(){int n=StringSplit(PairsList,',',g_pairs);for(int i=0;i<n;i++)SymbolSelect(g_pairs[i],true);return INIT_SUCCEEDED;}
 double PipSize(string s){double pt=MarketInfo(s,MODE_POINT);int dg=(int)MarketInfo(s,MODE_DIGITS);return (dg==3||dg==5)?pt*10:pt;}
-double CalcLot(string s,double stopDist){double risk=AccountBalance()*RiskPercent/100.0;double tv=MarketInfo(s,MODE_TICKVALUE),ts=MarketInfo(s,MODE_TICKSIZE);if(tv<=0||ts<=0||stopDist<=0)return 0;double lot=risk/(stopDist/ts*tv);double mn=MarketInfo(s,MODE_MINLOT),mx=MarketInfo(s,MODE_MAXLOT),st=MarketInfo(s,MODE_LOTSTEP);if(st>0)lot=MathFloor(lot/st)*st;if(lot<mn)lot=mn;if(lot>mx)lot=mx;return NormalizeDouble(lot,2);}
+double CalcLot(string s,double stopDist){double risk=AccountBalance()*RiskPercent/100.0;double tv=MarketInfo(s,MODE_TICKVALUE),ts=MarketInfo(s,MODE_TICKSIZE);if(tv<=0||ts<=0||stopDist<=0)return 0;double lot=risk/(stopDist/ts*tv);double mn=MarketInfo(s,MODE_MINLOT),mx=MarketInfo(s,MODE_MAXLOT),st=MarketInfo(s,MODE_LOTSTEP);if(st>0)lot=MathFloor(lot/st)*st;if(lot<mn){Print("StrategyLab: ",s," расчётный лот ",DoubleToString(lot,4)," ниже минимального ",DoubleToString(mn,2),", сделка пропущена. Лот НЕ поднят молча: реальный риск был бы выше заданного. Увеличьте депозит демо или RiskPercent осознанно.");return 0;}if(lot>mx){Print("StrategyLab: ",s," лот ограничен максимальным ",DoubleToString(mx,2));lot=mx;}int lotDigits=2;double stepCheck=st;while(stepCheck>0&&stepCheck<1&&lotDigits<8){stepCheck*=10;if(stepCheck<1)lotDigits++;}return NormalizeDouble(lot,lotDigits);}
 bool HasPos(string s){for(int i=OrdersTotal()-1;i>=0;i--)if(OrderSelect(i,SELECT_BY_POS,MODE_TRADES)&&OrderMagicNumber()==Magic&&OrderSymbol()==s)return true;return false;}
 int Signal(string s){
  // Таймфрейм стратегии: ${r.tf||"D1"}. Сигнал по закрытому бару 1, вход на открытии текущего бара.
@@ -905,16 +966,25 @@ int Signal(string s){
  double atr=iATR(s,${TFQ},14,1);
  ${mq4Signal(r,TFQ)}
 }
-void CloseExpired(){for(int i=OrdersTotal()-1;i>=0;i--){if(!OrderSelect(i,SELECT_BY_POS,MODE_TRADES)||OrderMagicNumber()!=Magic)continue;string s=OrderSymbol();if(iBarShift(s,${TFQ},OrderOpenTime(),false)>=MaxBars){RefreshRates();double pr=OrderType()==OP_BUY?MarketInfo(s,MODE_BID):MarketInfo(s,MODE_ASK);OrderClose(OrderTicket(),OrderLots(),pr,30,clrNONE);}}}
+void CloseExpired(){for(int i=OrdersTotal()-1;i>=0;i--){if(!OrderSelect(i,SELECT_BY_POS,MODE_TRADES)||OrderMagicNumber()!=Magic)continue;string s=OrderSymbol();if(iBarShift(s,${TFQ},OrderOpenTime(),false)>=MaxBars){RefreshRates();double pr=OrderType()==OP_BUY?MarketInfo(s,MODE_BID):MarketInfo(s,MODE_ASK);int ticket=OrderTicket();if(!OrderClose(ticket,OrderLots(),pr,30,clrNONE))Print("StrategyLab: не удалось закрыть истёкшую сделку ",s," ticket=",ticket," ошибка ",GetLastError());}}}
 void CheckPair(string s){
  if(HasPos(s))return;int dir=Signal(s);if(!dir)return;
  double atr=iATR(s,${TFQ},14,1);if(atr<=0)return;double stopDist=StopAtr*atr;
+ if(!IsTradeAllowed()){Print("StrategyLab: торговля запрещена (кнопка автоторговли или настройки советника), ",s);return;}
  RefreshRates();double ask=MarketInfo(s,MODE_ASK),bid=MarketInfo(s,MODE_BID);int dg=(int)MarketInfo(s,MODE_DIGITS);
+ if(ask<=0||bid<=0){Print("StrategyLab: нет котировок по ",s,", вход пропущен");return;}
+ double spread=ask-bid;
+ if(spread>MaxSpreadStopFraction*stopDist){Print("StrategyLab: ",s," спред ",DoubleToString(spread,dg)," больше ",DoubleToString(MaxSpreadStopFraction*100,0),"% стопа, вход пропущен");return;}
+ double point=MarketInfo(s,MODE_POINT);
+ double stopLevel=MathMax(MarketInfo(s,MODE_STOPLEVEL),MarketInfo(s,MODE_FREEZELEVEL))*point;
+ if(stopDist<stopLevel||TargetR*stopDist<stopLevel){Print("StrategyLab: ",s," стоп/цель ближе stop level брокера (",DoubleToString(stopLevel,dg),"), вход пропущен");return;}
  int type=dir>0?OP_BUY:OP_SELL;double price=dir>0?ask:bid;
  double sl=NormalizeDouble(dir>0?price-stopDist:price+stopDist,dg);
  double tp=NormalizeDouble(dir>0?price+TargetR*stopDist:price-TargetR*stopDist,dg);
  double lot=CalcLot(s,stopDist);if(lot<=0)return;
- OrderSend(s,type,lot,price,30,sl,tp,"StrategyLab",Magic,0,dir>0?clrDodgerBlue:clrTomato);
+ int ticket=OrderSend(s,type,lot,price,30,sl,tp,"StrategyLab",Magic,0,dir>0?clrDodgerBlue:clrTomato);
+ if(ticket<0)Print("StrategyLab: OrderSend не выполнен по ",s," type=",type," lot=",DoubleToString(lot,4)," ошибка ",GetLastError());
+ else Print("StrategyLab: открыта сделка ",s," ticket=",ticket," lot=",DoubleToString(lot,4));
 }
 void OnTick(){datetime curBar=iTime(Symbol(),${TFQ},0);if(curBar==g_lastBar)return;g_lastBar=curBar;CloseExpired();for(int i=0;i<ArraySize(g_pairs);i++)CheckPair(g_pairs[i]);}
 `;
@@ -924,18 +994,18 @@ function mq4Signal(r,TFQ){
  const trendCheck=r.trendFilter==="нет"?"":" if(dir>0&&cl<ma)dir=0; if(dir<0&&cl>ma)dir=0;";
  let body="int dir=0;";
  switch(r.type){
-  case "emaCross": body+=`double f1=iMA(s,${TFQ},${r.fast<=10?10:20},0,MODE_EMA,PRICE_CLOSE,1),f2=iMA(s,${TFQ},${r.fast<=10?10:20},0,MODE_EMA,PRICE_CLOSE,2);double s1=iMA(s,${TFQ},${r.slow<=30?50:200},0,MODE_EMA,PRICE_CLOSE,1),s2=iMA(s,${TFQ},${r.slow<=30?50:200},0,MODE_EMA,PRICE_CLOSE,2);if(f2<=s2&&f1>s1)dir=1;else if(f2>=s2&&f1<s1)dir=-1;`;break;
-  case "donchian": body+=`int per=${r.period>30?55:20};double hi=iHigh(s,${TFQ},iHighest(s,${TFQ},MODE_HIGH,per,2));double lo=iLow(s,${TFQ},iLowest(s,${TFQ},MODE_LOW,per,2));double cl1=iClose(s,${TFQ},1);if(cl1>hi)dir=1;else if(cl1<lo)dir=-1;`;break;
+  case "emaCross": body+=`double f1=iMA(s,${TFQ},${r.fast},0,MODE_EMA,PRICE_CLOSE,1),f2=iMA(s,${TFQ},${r.fast},0,MODE_EMA,PRICE_CLOSE,2);double s1=iMA(s,${TFQ},${r.slow},0,MODE_EMA,PRICE_CLOSE,1),s2=iMA(s,${TFQ},${r.slow},0,MODE_EMA,PRICE_CLOSE,2);if(f2<=s2&&f1>s1)dir=1;else if(f2>=s2&&f1<s1)dir=-1;`;break;
+  case "donchian": body+=`int per=${r.period};double hi=iHigh(s,${TFQ},iHighest(s,${TFQ},MODE_HIGH,per,2));double lo=iLow(s,${TFQ},iLowest(s,${TFQ},MODE_LOW,per,2));double cl1=iClose(s,${TFQ},1);if(cl1>hi)dir=1;else if(cl1<lo)dir=-1;`;break;
   case "rsiMean": body+=`double rsi=iRSI(s,${TFQ},2,PRICE_CLOSE,1);double sma=iMA(s,${TFQ},200,0,MODE_SMA,PRICE_CLOSE,1);double cl1=iClose(s,${TFQ},1);if(cl1>sma&&rsi<${r.level})dir=1;else if(cl1<sma&&rsi>${100-r.level})dir=-1;`;break;
   case "atrExpand": body+=`double range=iHigh(s,${TFQ},1)-iLow(s,${TFQ},1);double atrPrev=iATR(s,${TFQ},14,2);if(range>${r.mult}*atrPrev&&range>0){double pos=(iClose(s,${TFQ},1)-iLow(s,${TFQ},1))/range;if(pos>0.75)dir=1;else if(pos<0.25)dir=-1;}`;break;
   case "monthFade": body+=`if(TimeMonth(iTime(s,${TFQ},0))!=TimeMonth(iTime(s,${TFQ},1))){double po=iOpen(s,PERIOD_MN1,1),pc=iClose(s,PERIOD_MN1,1);if(pc>po)dir=-1;else if(pc<po)dir=1;}`;break;
   case "gapFade": body+=`if(iTime(s,${TFQ},0)-iTime(s,${TFQ},1)>20*3600){double gap=iOpen(s,${TFQ},0)-iClose(s,${TFQ},1);if(MathAbs(gap)>${r.mult}*atr)dir=gap>0?-1:1;}`;break;
-  case "stoch": body+=`double st=iStochastic(s,${TFQ},14,3,3,MODE_SMA,0,MODE_MAIN,1);double sma=iMA(s,${TFQ},200,0,MODE_SMA,PRICE_CLOSE,1);double cl1=iClose(s,${TFQ},1);if(cl1>sma&&st<${r.level})dir=1;else if(cl1<sma&&st>${100-r.level})dir=-1;`;break;
+  case "stoch": body+=`double st=iStochastic(s,${TFQ},14,1,1,MODE_SMA,0,MODE_MAIN,1);double sma=iMA(s,${TFQ},200,0,MODE_SMA,PRICE_CLOSE,1);double cl1=iClose(s,${TFQ},1);if(cl1>sma&&st<${r.level})dir=1;else if(cl1<sma&&st>${100-r.level})dir=-1;`;break;
   case "macd": body+=`double m1=iMACD(s,${TFQ},12,26,9,PRICE_CLOSE,MODE_MAIN,1),m2=iMACD(s,${TFQ},12,26,9,PRICE_CLOSE,MODE_MAIN,2);double g1=iMACD(s,${TFQ},12,26,9,PRICE_CLOSE,MODE_SIGNAL,1),g2=iMACD(s,${TFQ},12,26,9,PRICE_CLOSE,MODE_SIGNAL,2);if(m2<=g2&&m1>g1)dir=1;else if(m2>=g2&&m1<g1)dir=-1;`;break;
   case "bollinger": body+=`double sma1=iMA(s,${TFQ},20,0,MODE_SMA,PRICE_CLOSE,1),sma2=iMA(s,${TFQ},20,0,MODE_SMA,PRICE_CLOSE,2);double atr2=iATR(s,${TFQ},14,2);double cl1=iClose(s,${TFQ},1),cl2=iClose(s,${TFQ},2);if(cl2<sma2-${r.mult}*atr2&&cl1>=sma1-${r.mult}*atr)dir=1;else if(cl2>sma2+${r.mult}*atr2&&cl1<=sma1+${r.mult}*atr)dir=-1;`;break;
   case "emaRibbon": body+=`double a1=iMA(s,${TFQ},10,0,MODE_EMA,PRICE_CLOSE,1),b1=iMA(s,${TFQ},20,0,MODE_EMA,PRICE_CLOSE,1),c1=iMA(s,${TFQ},50,0,MODE_EMA,PRICE_CLOSE,1);double a2=iMA(s,${TFQ},10,0,MODE_EMA,PRICE_CLOSE,2),b2=iMA(s,${TFQ},20,0,MODE_EMA,PRICE_CLOSE,2),c2=iMA(s,${TFQ},50,0,MODE_EMA,PRICE_CLOSE,2);bool up=a1>b1&&b1>c1,upPrev=a2>b2&&b2>c2,dn=a1<b1&&b1<c1,dnPrev=a2<b2&&b2<c2;if(up&&!upPrev)dir=1;else if(dn&&!dnPrev)dir=-1;`;break;
   case "pivot": body+=`double hi=iHigh(s,PERIOD_MN1,1),lo=iLow(s,PERIOD_MN1,1),clm=iClose(s,PERIOD_MN1,1);double piv=(hi+lo+clm)/3,r1=2*piv-lo,s1=2*piv-hi;double cl1=iClose(s,${TFQ},1),cl2=iClose(s,${TFQ},2);if(cl2<=r1&&cl1>r1)dir=1;else if(cl2>=s1&&cl1<s1)dir=-1;`;break;
-  case "nrBreak": body+=`double range=iHigh(s,${TFQ},1)-iLow(s,${TFQ},1);bool narrow=true;for(int j=2;j<=${r.period};j++){if(iHigh(s,${TFQ},j)-iLow(s,${TFQ},j)<=range){narrow=false;break;}}if(narrow)dir=iClose(s,${TFQ},1)>=iOpen(s,${TFQ},1)?1:-1;`;break;
+  case "nrBreak": body+=`double range=iHigh(s,${TFQ},1)-iLow(s,${TFQ},1);bool narrow=true;for(int j=2;j<=${r.period}+1;j++){if(iHigh(s,${TFQ},j)-iLow(s,${TFQ},j)<=range){narrow=false;break;}}if(narrow)dir=iClose(s,${TFQ},1)>=iOpen(s,${TFQ},1)?1:-1;`;break;
   default: body+="/* Неподдерживаемый блок: попросите советник у Muse */";
  }
  return trend+body+trendCheck+" return dir;";
@@ -966,7 +1036,7 @@ function renderJournal(){
 function openFinalControl(){
   if(!selectedResult){alert("Сначала найдите кандидата.");return;}
   if(selectedResult.finalOpened){alert("Финальный контроль для этой стратегии уже открыт.");return;}
-  if(!confirm("Открыть финальный контроль 2022–2026 для выбранной стратегии? После открытия этот период перестанет быть невидимым, счётчик открытий увеличится."))return;
+  if(!confirm("Открыть финальный контроль 2022–2026 для выбранной стратегии? После открытия этот период перестанет быть невидимым, счётчик открытий увеличится и планка гладкости для следующих поисков вырастет на 0,01."))return;
   selectedResult.finalOpened=true;controlOpens++;saveCounters();renderProtection();
   saveAutosave();
   saveToJournal(selectedResult);render();draw(selectedResult);drawExample(selectedResult,0);renderAnalysis(selectedResult);
@@ -1001,7 +1071,7 @@ async function importCsv(){
     for(const r of rows)map.set(r.date+"|"+r.pair,r);
     importedRows=[...map.values()].sort((a,b)=>a.date-b.date);
     lsSet("sl_imported_rows",importedRows);buildData();DATASETS.D1={DATA,IND,DATES,N,YEARS,MONTHS};signalCache.clear();results=[];selectedResult=null;render();renderProtection();
-    try{localStorage.removeItem("sl_autosave_D1");}catch(e){}
+    try{localStorage.removeItem("sl_autosave_D1");}catch(e){showStorageError("Не удалось очистить автосейв D1 после импорта CSV: "+e.message+".");}
     status.textContent="Импорт готов: строк "+rows.length+". История теперь до "+fmtDate(N-1)+". Старые результаты очищены, ищите заново. Автосохранение найденных стратегий D1 тоже очищено, потому что данные изменились и старые цифры больше не верны. Автосохранения H4 и H1 не тронуты. Счётчики попыток не сброшены.";
   }catch(e){status.textContent="Импорт не выполнен, данные не изменены: "+e.message;}
 }
@@ -1049,17 +1119,75 @@ document.getElementById("exportAllBtn").onclick=()=>{
   const payload={app:"StrategyLab",kind:"all-saved-strategies",exportedAt:new Date().toISOString(),
     journal:lsGet("sl_journal",[]),
     autosave:{D1:lsGet("sl_autosave_D1",null),H4:lsGet("sl_autosave_H4",null),H1:lsGet("sl_autosave_H1",null)},
-    counters:{totalTested:lsGet("sl_total_tested",0),totalRejected:lsGet("sl_total_rejected",0),controlOpens:lsGet("sl_control_opens",0)}};
+    counters:{totalTested:lsGet("sl_total_tested",0),totalRejected:lsGet("sl_total_rejected",0),controlOpens:lsGet("sl_control_opens",0)},
+    importedRows:lsGet("sl_imported_rows",[])};
   const count=payload.journal.length+["D1","H4","H1"].reduce((n,tf)=>n+((payload.autosave[tf]&&payload.autosave[tf].items)?payload.autosave[tf].items.length:0),0);
-  if(!count){alert("Сохранённых стратегий в этом браузере нет: журнал и автосейв пусты.");return;}
+  if(!count&&!payload.counters.totalTested){alert("Сохранённых стратегий в этом браузере нет: журнал и автосейв пусты.");return;}
   download("strategy-lab-all-saved.json",JSON.stringify(payload,null,2),"application/json");
 };
 document.getElementById("importBtn").onclick=()=>importCsv();
+function autosaveItemKey(it){return JSON.stringify([it.type,it.tf,it.fast,it.slow,it.period,it.level,it.mult,it.stopAtr,it.targetR,it.maxDays,it.trendFilter,(it.pairs||[]).join(","),it.title]);}
+async function importState(){
+  const input=document.getElementById("stateImportFile"),status=document.getElementById("stateImportStatus");
+  if(!input.files||!input.files[0]){status.textContent="Сначала выберите файл strategy-lab-all-saved.json.";return;}
+  try{
+    const data=JSON.parse(await input.files[0].text());
+    let inJournal=[],inAutosave={},inCounters=null,inImportedRows=null;
+    if(Array.isArray(data)){inJournal=data;}
+    else if(data&&typeof data==="object"){
+      if(Array.isArray(data.journal))inJournal=data.journal;
+      if(data.autosave&&typeof data.autosave==="object")inAutosave=data.autosave;
+      if(data.counters&&typeof data.counters==="object")inCounters=data.counters;
+      if(Array.isArray(data.importedRows))inImportedRows=data.importedRows;
+    }else throw new Error("файл не похож на экспорт Лаборатории");
+    const autosaveCounts=["D1","H4","H1"].map(tf=>tf+": "+((inAutosave[tf]&&Array.isArray(inAutosave[tf].items))?inAutosave[tf].items.length:0)).join(", ");
+    if(!inJournal.length&&!["D1","H4","H1"].some(tf=>inAutosave[tf]&&Array.isArray(inAutosave[tf].items)&&inAutosave[tf].items.length)&&!inCounters)
+      throw new Error("в файле нет ни журнала, ни автосейва, ни счётчиков");
+    const counterText=inCounters?(" Счётчики в файле: проверено "+(inCounters.totalTested||0)+", отсеяно "+(inCounters.totalRejected||0)+", открытий контроля "+(inCounters.controlOpens||0)+"; возьмутся по максимуму с текущими ("+totalTested+"/"+totalRejected+"/"+controlOpens+"), планка не понизится."):"";
+    if(!confirm("Импортировать сохранённое? Журнал в файле: "+inJournal.length+" записей. Автосейв: "+autosaveCounts+". Записи объединятся с текущими, ничего не удалится."+counterText))return;
+    // journal merge
+    const seen=new Set(journal.map(e=>e.id||(e.title+"|"+e.rules+"|"+e.foundAt)));
+    let addedJournal=0;
+    for(const e of inJournal){if(!e||!e.title)continue;const k=e.id||(e.title+"|"+e.rules+"|"+e.foundAt);
+      if(!seen.has(k)){journal.push(e);seen.add(k);addedJournal++;}}
+    journal.sort((a,b)=>String(b.foundAt||"").localeCompare(String(a.foundAt||"")));
+    lsSet("sl_journal",journal);
+    // autosave merge per TF
+    let addedAutosave=0;
+    for(const tf of ["D1","H4","H1"]){
+      const inc=inAutosave[tf];
+      if(!inc||!Array.isArray(inc.items)||!inc.items.length)continue;
+      const cur=lsGet("sl_autosave_"+tf,null);
+      const items=(cur&&Array.isArray(cur.items))?cur.items.slice():[];
+      const keys=new Set(items.map(autosaveItemKey));
+      for(const it of inc.items){if(!it||!it.type||!Array.isArray(it.pairs))continue;
+        const k=autosaveItemKey(it);if(!keys.has(k)){items.push(it);keys.add(k);addedAutosave++;}}
+      lsSet("sl_autosave_"+tf,{tf:tf,savedAt:(cur&&cur.savedAt)||inc.savedAt||new Date().toISOString(),items:items.slice(0,AUTOSAVE_LIMIT)});
+    }
+    // counters by max
+    if(inCounters){
+      totalTested=Math.max(totalTested,Number(inCounters.totalTested)||0);
+      totalRejected=Math.max(totalRejected,Number(inCounters.totalRejected)||0);
+      controlOpens=Math.max(controlOpens,Number(inCounters.controlOpens)||0);
+      saveCounters();
+    }
+    if(inImportedRows&&inImportedRows.length&&!importedRows.length){
+      importedRows=inImportedRows;lsSet("sl_imported_rows",importedRows);
+      if(TF==="D1"){buildData();DATASETS.D1={DATA,IND,DATES,N,YEARS,MONTHS};signalCache.clear();}
+    }
+    renderJournal();renderProtection();
+    const info=restoreAutosave(TF);
+    if(info){render();draw(results[0]);drawExample(results[0],0);renderAnalysis(results[0]);}
+    status.textContent="Импорт готов: в журнал добавлено "+addedJournal+" записей (всего "+journal.length+"), в автосейв добавлено "+addedAutosave+" стратегий. Счётчики теперь: проверено "+totalTested+", отсеяно "+totalRejected+", открытий контроля "+controlOpens+", планка "+currentThreshold().toFixed(3)+"."+(info?(" Стратегии "+TF+" восстановлены в таблице: "+info.count+" шт."):" Переключите таймфрейм, чтобы увидеть импортированные стратегии другого таймфрейма.");
+  }catch(e){status.textContent="Импорт не выполнен, текущие данные не изменены: "+e.message;}
+}
+document.getElementById("stateImportBtn").onclick=()=>importState();
+
 function renderInstruments(){
   const el=document.getElementById("instrumentsInfo");if(!el)return;
   if(TF!=="D1"){
     const rows=TF_PAIRS.map(p=>{const m=META[p],im=RAW_INTRA.meta[TF][p];
-      return `<tr><td><strong>${m.name}</strong><br><span class="small">Валюты · ${TF}</span></td><td>${im.from} — ${im.to} UTC<br><span class="small">${im.bars.toLocaleString("ru-RU")} свечей</span></td><td>HistData ${TF}</td><td>${m.mt4}</td></tr>`;}).join("");
+      return `<tr><td><strong>${m.name}</strong><br><span class="small">Валюты · ${TF}</span></td><td>${im.from} — ${im.to} UTC<br><span class="small">${im.bars.toLocaleString("ru-RU")} свечей</span></td><td>${im.source||("HistData "+TF)}</td><td>${m.mt4}</td></tr>`;}).join("");
     el.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Инструмент</th><th>История ${TF} в приложении</th><th>Источник</th><th>Символ в MT4</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="small">На ${TF} доступны только эти 7 основных валютных пар. Металлы, нефть, индексы, криптовалюты и кросс-пары на H4/H1 в приложение не встроены, для них используйте D1. Расходы в тесте: ${TF==="H1"?"1,5 пункта":"1 пункт"} на круг сделки, своп и комиссии не включены. На H1 спред ночью и на новостях у брокера может быть шире заложенного.</p>`;
     return;
@@ -1083,7 +1211,7 @@ renderProtection();renderJournal();renderInstruments();
 document.getElementById("buyExampleBtn").onclick=()=>{if(selectedResult)drawExample(selectedResult,1);};
 document.getElementById("sellExampleBtn").onclick=()=>{if(selectedResult)drawExample(selectedResult,-1);};
 document.getElementById("themeBtn").onclick=e=>{document.body.classList.toggle("dark");e.target.textContent=document.body.classList.contains("dark")?"Светлая тема":"Тёмная тема";if(results.length)draw(results[0]);};
-document.getElementById("eaBtn").onclick=()=>{if(!selectedResult){alert("Сначала найдите стратегию лучше номера один.");return;}download("StrategyLabEA.mq4",mq4Text(selectedResult));};
+document.getElementById("eaBtn").onclick=()=>{if(!selectedResult){alert("Сначала найдите стратегию лучше номера один.");return;}download("StrategyLabEA_"+strategyMagic(selectedResult)+".mq4",mq4Text(selectedResult));};
 document.getElementById("rulesBtn").onclick=()=>{if(!selectedResult){alert("Сначала найдите стратегию лучше номера один.");return;}download("strategy-rules.txt",rulesText(selectedResult));};
 document.getElementById("csvBtn").onclick=()=>{
   if(!results.length){alert("Сначала найдите стратегию лучше номера один.");return;}
